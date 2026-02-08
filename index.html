@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recursos Privados • Jose Fernández</title>
+
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --border: #30363d;
+      --radius: 10px;
+      --shadow: 0 4px 16px rgba(0,0,0,0.5);
+      --shadow-hover: 0 12px 32px rgba(0,0,0,0.7);
+      --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    body.loaded {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #login-main {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      transition: opacity 0.6s ease;
+    }
+
+    #login-main.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+
+    .login-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      max-width: 360px;
+      width: 90%;
+      text-align: center;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: scale(0.95);
+      animation: loginAppear 0.7s ease forwards 0.3s;
+    }
+
+    @keyframes loginAppear {
+      to { opacity:1; transform: scale(1); }
+    }
+
+    h1 { font-size: 1.8rem; font-weight: 600; margin-bottom: 1.5rem; }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 0.9rem;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 1rem;
+      margin: 1rem 0;
+      transition: var(--transition);
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(88,166,255,0.2);
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    button:hover {
+      background: #4a8ee0;
+      transform: translateY(-2px);
+    }
+
+    #main-content {
+      display: none;
+      padding: 3rem 1.5rem 5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    #main-content.visible { display: block; }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 1rem 1.8rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.4s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: var(--accent);
+      animation: underlineGrow 0.5s ease forwards;
+    }
+
+    @keyframes underlineGrow {
+      to { width: 100%; }
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-content { display: none; }
+
+    .tab-content.active {
+      display: block;
+      animation: contentFade 0.6s ease;
+    }
+
+    @keyframes contentFade {
+      from { opacity:0; transform: translateY(15px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    .section-lock {
+      margin: 3rem auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      max-width: 420px;
+      text-align: center;
+      animation: lockAppear 0.6s ease;
+    }
+
+    @keyframes lockAppear {
+      from { opacity:0; transform: scale(0.97); }
+      to { opacity:1; transform: scale(1); }
+    }
+
+    .hidden-section { display: none; }
+
+    .gallery {
+      columns: 320px 4;
+      column-gap: 1.2rem;
+    }
+
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 1.2rem;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.95);
+      animation: galleryItemAppear 0.8s ease forwards;
+      animation-delay: calc(var(--order) * 80ms);
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      display: block;
+      loading: lazy;
+      transition: transform 0.6s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.08);
+    }
+
+    @keyframes galleryItemAppear {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @supports (grid-template-rows: masonry) {
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-rows: masonry;
+        gap: 1.2rem;
+      }
+      .gallery-item { margin-bottom: 0; }
+    }
+
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(13,17,23,0.96);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 1rem;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    #lightbox.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    #lb-img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      object-fit: contain;
+      transform: scale(0.85);
+      opacity: 0;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+
+    #lightbox.active #lb-img {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+      padding: 0 1rem;
+    }
+
+    .lb-btn {
+      background: rgba(22,27,34,0.8);
+      border: none;
+      color: white;
+      font-size: 2.5rem;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lb-btn:hover { background: var(--accent); transform: scale(1.1); }
+
+    #lb-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 3rem;
+      color: white;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    #lb-close:hover { color: var(--accent); transform: rotate(90deg); }
+
+    .github-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+
+    .github-links a {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.8rem 1.6rem;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .github-links a:hover {
+      background: var(--accent);
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 4rem;
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 900px) { .gallery { columns: 300px 3; } }
+    @media (max-width: 600px) { .gallery { columns: 100%; } .tabs { justify-content: center; } .tab-btn { padding: 0.8rem 1.2rem; font-size: 1rem; } }
+  </style>
+</head>
+<body>
+
+  <!-- Login principal -->
+  <div id="login-main">
+    <div class="login-box">
+      <h1>Acceso Privado</h1>
+      <input type="password" id="main-pass" placeholder="Contraseña principal" autocomplete="off"/>
+      <button onclick="checkMainPass()">Entrar</button>
+    </div>
+  </div>
+
+  <div id="main-content">
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab(event, 'backup')">Backup 2025</button>
+      <button class="tab-btn" onclick="openTab(event, 'repos')">Repositorios</button>
+    </div>
+
+    <!-- BEST for me 2025 -->
+    <div id="backup" class="tab-content active">
+      <div class="section-lock" id="backup-lock">
+        <h3>Acceso al Backup 2025</h3>
+        <input type="password" id="backup-pass" placeholder="Contraseña requerida" autocomplete="off"/>
+        <button onclick="checkBackupPass()">Entrar</button>
+      </div>
+
+      <div id="backup-content" class="hidden-section">
+        <h2>Best for me in 2025</h2>
+        <p>Are you always this beautiful in all your photos?.. ❤️🤗💞💕</p>
+
+        <!-- Galería con tus 12 imágenes -->
+        <div class="gallery">
+          <div class="gallery-item" style="--order: 1;"><img src="https://i.ibb.co/v4mYQBxV/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 1" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 2;"><img src="https://i.ibb.co/pjMf7W5f/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 2" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 3;"><img src="https://i.ibb.co/TFQDd7D/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 3" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 4;"><img src="https://i.ibb.co/ynFkJkjv/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 4" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 5;"><img src="https://i.ibb.co/LzBYgDdm/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 5" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 6;"><img src="https://i.ibb.co/JRT9T6PR/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 6" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 7;"><img src="https://i.ibb.co/GvCzCn8Q/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 7" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 8;"><img src="https://i.ibb.co/sp5hhvPS/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 8" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 9;"><img src="https://i.ibb.co/LXLzs8nS/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 9" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 10;"><img src="https://i.ibb.co/1YJKJ77H/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 10" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 11;"><img src="https://i.ibb.co/xKWVDkfp/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 11" loading="lazy"/></div>
+          <div class="gallery-item" style="--order: 12;"><img src="https://i.ibb.co/fVcxGdVc/telegram-photo-Ag-ACAg-EA.jpg" alt="Backup 12" loading="lazy"/></div>
+          <!-- Si subes más, duplica y ajusta --order: 13, 14, etc. -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Repositorios -->
+    <div id="repos" class="tab-content">
+      <div class="section-lock" id="repos-lock">
+        <h3>Acceso a Repositorios</h3>
+        <input type="password" id="repos-pass" placeholder="Contraseña requerida" autocomplete="off"/>
+        <button onclick="checkReposPass()">Entrar</button>
+      </div>
+
+      <div id="repos-content" class="hidden-section">
+        <h2>Repositorios GitHub</h2>
+        <p>Proyectos para competencias (OSINT, PowerShell, CMD, etc.).</p>
+        <div class="github-links">
+          <!-- Tus enlaces reales aquí -->
+          <a href="https://github.com/" target="_blank">Proyecto OSINT</a>
+          <a href="https://github.com/" target="_blank">Scripts PowerShell</a>
+          <!-- más... -->
+        </div>
+      </div>
+    </div>
+
+    <footer>© Jose Fernández 2026 • Uso privado</footer>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <span id="lb-close" onclick="closeLb()">×</span>
+    <img id="lb-img" src="" alt="Ampliada"/>
+    <div class="lb-nav">
+      <button class="lb-btn" onclick="prevLb()">←</button>
+      <button class="lb-btn" onclick="nextLb()">→</button>
+    </div>
+  </div>
+
+  <script>
+    const MAIN_PASS = "117";
+    const BACKUP_PASS = "mime";
+
+    // Carga inicial con animación
+    window.addEventListener("load", () => {
+      document.body.classList.add("loaded");
+    });
+
+    function checkMainPass() {
+      if (document.getElementById("main-pass").value === MAIN_PASS) {
+        document.getElementById("login-main").classList.add("hidden");
+        document.getElementById("main-content").classList.add("visible");
+        openTab(null, 'backup');
+      } else {
+        alert("Contraseña principal incorrecta.");
+      }
+    }
+
+    function openTab(evt, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(cont => cont.classList.remove('active'));
+
+      if (evt) evt.currentTarget.classList.add('active');
+      const tab = document.getElementById(tabId);
+      tab.classList.add('active');
+
+      if (tabId === 'backup') {
+        document.getElementById("backup-lock").style.display = "block";
+        document.getElementById("backup-content").style.display = "none";
+      } else if (tabId === 'repos') {
+        document.getElementById("repos-lock").style.display = "block";
+        document.getElementById("repos-content").style.display = "none";
+      }
+    }
+
+    function checkBackupPass() {
+      if (document.getElementById("backup-pass").value === BACKUP_PASS) {
+        document.getElementById("backup-lock").style.display = "none";
+        document.getElementById("backup-content").style.display = "block";
+        document.getElementById("backup-pass").value = "";
+      } else {
+        alert("Contraseña incorrecta.");
+      }
+    }
+
+    function checkReposPass() {
+      if (document.getElementById("repos-pass").value === "Noveno03") {
+        document.getElementById("repos-lock").style.display = "none";
+        document.getElementById("repos-content").style.display = "block";
+        document.getElementById("repos-pass").value = "";
+      } else {
+        alert("Contraseña incorrecta.");
+      }
+    }
+
+    // Lightbox
+    const getGalleryImgs = () => document.querySelectorAll("#backup-content .gallery img");
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lb-img");
+    let currentIdx = 0;
+
+    document.addEventListener("click", e => {
+      const img = e.target.closest("#backup-content .gallery img");
+      if (img) {
+        const imgs = getGalleryImgs();
+        currentIdx = Array.from(imgs).indexOf(img);
+        lbImg.src = img.src;
+        lb.classList.add("active");
+      }
+    });
+
+    function closeLb() { lb.classList.remove("active"); }
+    function prevLb() {
+      const imgs = getGalleryImgs();
+      currentIdx = (currentIdx - 1 + imgs.length) % imgs.length;
+      lbImg.src = imgs[currentIdx].src;
+    }
+    function nextLb() {
+      const imgs = getGalleryImgs();
+      currentIdx = (currentIdx + 1) % imgs.length;
+      lbImg.src = imgs[currentIdx].src;
+    }
+
+    lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+    document.addEventListener("keydown", e => {
+      if (lb.classList.contains("active")) {
+        if (e.key === "Escape") closeLb();
+        if (e.key === "ArrowLeft") prevLb();
+        if (e.key === "ArrowRight") nextLb();
+      }
+    });
+  </script>
+</body>
+</html>
